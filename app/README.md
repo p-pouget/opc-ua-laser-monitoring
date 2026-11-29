@@ -1,6 +1,8 @@
 # app
 
-L'application : le même code avec le simulateur et avec une machine TRUMPF. Rien n'y est simulé : elle ne connaît la machine que par `OPCUA_ENDPOINT` dans `.env`.
+Application de collecte et de consultation. Elle se connecte au serveur OPC UA d'une machine TRUMPF, enregistre les signaux et les alarmes dans MySQL, et les met à disposition d'une interface web par une API en lecture seule.
+
+Elle fonctionne sans le banc. Le simulateur et une machine réelle sont joints de la même façon, par `OPCUA_ENDPOINT` dans `.env` : rien n'y est simulé.
 
 Toutes les commandes se lancent depuis le dossier `app/`.
 

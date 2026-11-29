@@ -2,9 +2,13 @@
 
 > **Démo en ligne** (disponible au 29/11/2026) : [https://olm.pouget-p.com](https://olm.pouget-p.com), avec les données simulées du banc.
 
-Collecte et consultation des données d'une machine laser TRUMPF par son interface OPC UA : signaux, alarmes, programmes exécutés. Les données sont stockées brutes dans MySQL et affichées dans une interface web en lecture seule.
+Historique et consultation des données d'une machine laser TRUMPF, à partir de son interface OPC UA.
+
+Une machine laser TRUMPF équipée de l'option OPC UA publie en continu son état, les programmes qu'elle exécute et ses alarmes. Ce projet s'abonne à ces données, les conserve brutes dans une base MySQL et les présente dans une interface web : l'état de la machine à l'instant T, tout ce qu'elle a envoyé, et le bilan d'un programme sur une période. Il sert au suivi de la qualité, à l'analyse de la production et à la maintenance.
 
 L'accès à la machine est strictement en lecture : aucune écriture de variable, aucun appel de méthode, à l'exception de `ConditionRefresh`.
+
+Le projet est développé et testé contre le simulateur officiel TRUMPF. Non testé sur une machine réelle.
 
 ## Contenu
 

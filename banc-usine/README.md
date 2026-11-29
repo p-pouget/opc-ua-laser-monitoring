@@ -1,6 +1,6 @@
 # banc-usine
 
-Remplace la machine pour le développement et les tests : le simulateur officiel TRUMPF, derrière un proxy qui permet de provoquer des pannes réseau. Il ne contient aucun code applicatif.
+Banc de test sans machine : le simulateur officiel TRUMPF (`MachineDemoServer`, Python), derrière Toxiproxy. Il sert à développer et tester `app/`. Il ne contient aucun code applicatif et n'est jamais utilisé avec une machine.
 
 ```
 [ simulator ] --olm-banc-net-- [ toxiproxy ] --> port OPC UA publié sur l'hôte (50000)
