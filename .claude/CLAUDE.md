@@ -159,8 +159,10 @@ des certificats des deux côtés (`app/collector/README.md`).
 
 ## 7. Points ouverts
 
-- Pas d'authentification dans l'API : accès à protéger en amont au déploiement.
-- Requêtes non bornées : rapport sans limite de période, `/api/live` qui parcourt toute la table.
+- Pas d'authentification dans l'API : la démo est publique par choix (données simulées).
+- Requêtes non bornées : rapport sans limite de période, `/api/live` qui parcourt toute la table. Laissé tel quel
+  pour l'instant (audience restreinte) ; à traiter si besoin : limite de 31 jours, requêtes `live` allégées, limite de
+  débit en amont sur `/api/`.
 - `ConditionRefresh` répond `Good` sur le simulateur, alors que la doc TRUMPF le dit non supporté.
 - Temps de tir laser (`59`) jamais fourni par le simulateur.
 - Un lancement s'étend sur un trou de données (collecteur ou machine arrêtés).

@@ -1,5 +1,7 @@
 # opc-ua-laser-monitoring
 
+> **Démo en ligne** (disponible au 29/11/2026) : [https://olm.pouget-p.com](https://olm.pouget-p.com), avec les données simulées du banc.
+
 Collecte et consultation des données d'une machine laser TRUMPF par son interface OPC UA : signaux, alarmes, programmes exécutés. Les données sont stockées brutes dans MySQL et affichées dans une interface web en lecture seule.
 
 L'accès à la machine est strictement en lecture : aucune écriture de variable, aucun appel de méthode, à l'exception de `ConditionRefresh`.
