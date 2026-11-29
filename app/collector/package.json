@@ -1,0 +1,14 @@
+{
+  "name": "olm-collector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "mysql2": "3.24.6",
+    "node-opcua": "2.187.11",
+    "pino": "10.4.0"
+  }
+}

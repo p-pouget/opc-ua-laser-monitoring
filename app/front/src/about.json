@@ -1,0 +1,58 @@
+{
+  "titre": "À propos",
+  "intro": "Démonstration d'une chaîne de collecte et de consultation des données d'une machine laser TRUMPF, par son interface OPC UA. C'est une base de travail : elle montre ce qu'il est possible de faire, avant une adaptation aux besoins réels.",
+  "sections": [
+    {
+      "titre": "Données de démonstration",
+      "paragraphes": [
+        "Les données affichées ici sont simulées : ce sont des enregistrements publiés par TRUMPF en 2021, rejoués en boucle. Elles ne décrivent aucune machine réelle."
+      ]
+    },
+    {
+      "titre": "Quoi",
+      "liste": [
+        "Collecte continue des signaux de la machine : état, programme en cours, temps, mode, sécurité.",
+        "Collecte de ses alarmes et messages, et de l'état de la connexion.",
+        "Conservation de chaque changement, horodaté, sans transformation.",
+        "Consultation : état en temps réel, historique complet, synthèse d'un programme sur une période."
+      ]
+    },
+    {
+      "titre": "Pourquoi",
+      "liste": [
+        "Qualité : relier un programme et une période aux arrêts et alarmes survenus.",
+        "Analyse : nombre de lancements, abandons, temps de marche et d'usinage.",
+        "Maintenance : historique des alarmes et alarmes les plus fréquentes.",
+        "Montée en compétence : voir ce que la machine expose réellement."
+      ]
+    },
+    {
+      "titre": "Comment ça fonctionne",
+      "etapes": [
+        "La machine expose ses données par OPC UA, en connexion chiffrée et en lecture seule.",
+        "Un collecteur s'abonne aux signaux et aux alarmes, et enregistre chaque changement dans une base MySQL.",
+        "Une API en lecture seule regroupe les données à la demande : lancements, temps, arrêts, alarmes.",
+        "L'interface web affiche le résultat, rafraîchi en continu pour l'état en cours."
+      ]
+    },
+    {
+      "titre": "Architecture",
+      "schema": "machine (OPC UA) ─▶ collecteur ─▶ MySQL ◀── API ◀── interface web\n                                    │\n                                    └──▶ sauvegarde mensuelle"
+    },
+    {
+      "titre": "Principes",
+      "liste": [
+        "Lecture seule : rien n'est jamais écrit dans la machine.",
+        "Données brutes conservées, regroupement à la lecture : de nouvelles analyses restent possibles sur tout l'historique.",
+        "Tout tourne dans des conteneurs Docker : le même code avec le simulateur et avec une machine.",
+        "Technologies : Node.js, node-opcua, MySQL, Express, React. Projet open source sous licence MIT."
+      ]
+    },
+    {
+      "titre": "Une base à adapter",
+      "paragraphes": [
+        "Cette version est une base de démonstration. Les signaux suivis, les calculs et les pages s'adaptent aux besoins. Exemples d'évolutions possibles : annotations sur un lancement (cause d'arrêt, non-conformité), indicateurs de rendement, exports."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+.env
+node_modules/
+dist/
+*.log
+# Certificats et clés OPC UA
+pki/
+# Exports de tools/browse.js
+tools/output/
+# Sauvegardes de la base : toutes les données en clair
+backup/dumps/

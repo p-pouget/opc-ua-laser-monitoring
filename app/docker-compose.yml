@@ -1,0 +1,158 @@
+name: olm-app
+
+networks:
+  olm-app-net:
+    name: olm-app-net
+  # Sans sortie vers l'extérieur : MySQL et la sauvegarde ne sont que sur celui-ci.
+  olm-app-internal:
+    name: olm-app-internal
+    internal: true
+
+volumes:
+  pki: {}
+  mysql_data: {}
+
+# Modèle commun à collector et browse, repris par `<<: *opcua-service`.
+x-opcua-env: &opcua-env
+  OPCUA_ENDPOINT: ${OPCUA_ENDPOINT}
+  OPCUA_USERNAME: ${OPCUA_USERNAME:-}
+  OPCUA_PASSWORD: ${OPCUA_PASSWORD:-}
+
+x-opcua-service: &opcua-service
+  image: olm-app-collector
+  environment: *opcua-env
+  # Permet de joindre un port publié sur l'hôte, sous Linux aussi.
+  extra_hosts:
+    - host.docker.internal:host-gateway
+  networks: [olm-app-net]
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+services:
+  collector:
+    <<: *opcua-service
+    build:
+      context: .
+      dockerfile: collector/Dockerfile
+    environment:
+      <<: *opcua-env
+      MACHINE_ID: ${MACHINE_ID}
+      DB_HOST: mysql
+      DB_NAME: ${MYSQL_DATABASE}
+      DB_USER: collector
+      DB_PASSWORD: ${MYSQL_COLLECTOR_PASSWORD}
+    networks: [olm-app-net, olm-app-internal]
+    volumes:
+      - pki:/app/pki
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  # Lancé à la demande : docker compose run --rm browse
+  browse:
+    <<: *opcua-service
+    profiles: [tools]
+    command: ["node", "tools/browse.js"]
+    volumes:
+      - pki:/app/pki
+      - ./tools/output:/app/tools/output
+
+  mysql:
+    image: mysql:8.4.13
+    container_name: mysql-olm
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_COLLECTOR_PASSWORD: ${MYSQL_COLLECTOR_PASSWORD}
+      MYSQL_API_RO_PASSWORD: ${MYSQL_API_RO_PASSWORD}
+      MYSQL_ADMINER_PASSWORD: ${MYSQL_ADMINER_PASSWORD}
+      MYSQL_BACKUP_PASSWORD: ${MYSQL_BACKUP_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # L'image MySQL exécute ce dossier au premier démarrage, volume vide.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      # Rend migrate.sh disponible, sans le lancer : docker compose exec mysql sh /db/migrate.sh
+      - ./db:/db:ro
+    networks: [olm-app-internal]
+    restart: unless-stopped
+
+  # Sauvegarde mensuelle de la base dans backup/dumps/ (voir backup/README.md).
+  backup:
+    image: mysql:8.4.13
+    entrypoint: ["sh", "/backup/backup.sh"]
+    user: mysql
+    environment:
+      DB_HOST: mysql
+      DB_NAME: ${MYSQL_DATABASE}
+      DB_USER: backup
+      MYSQL_PWD: ${MYSQL_BACKUP_PASSWORD}
+    volumes:
+      - ./backup:/backup:ro
+      - ./backup/dumps:/backups
+    networks: [olm-app-internal]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on: [mysql]
+    restart: unless-stopped
+
+  # API en lecture seule (compte api_ro). Le front et l'API sont réunis sous une même adresse par un reverse proxy.
+  api:
+    build:
+      context: ./api
+    image: olm-app-api
+    environment:
+      MACHINE_ID: ${MACHINE_ID}
+      DB_HOST: mysql
+      DB_NAME: ${MYSQL_DATABASE}
+      DB_USER: api_ro
+      DB_PASSWORD: ${MYSQL_API_RO_PASSWORD}
+      PORT: 3000
+    ports:
+      - "127.0.0.1:${API_PORT}:3000"
+    # olm-app-net pour publier le port, olm-app-internal pour joindre MySQL.
+    networks: [olm-app-net, olm-app-internal]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on: [mysql]
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  # Front compilé, servi par Nginx (non root). N'accède pas à la base.
+  front:
+    build:
+      context: ./front
+    image: olm-app-front
+    ports:
+      - "127.0.0.1:${FRONT_PORT}:8080"
+    networks: [olm-app-net]
+    read_only: true
+    # Nginx écrit son PID et ses fichiers temporaires dans /tmp.
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  adminer:
+    image: adminer:6.2.0
+    container_name: adminer-olm
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
+    ports:
+      - "127.0.0.1:8081:8080"
+    # olm-app-net seulement pour publier le port, impossible sur un réseau interne.
+    networks: [olm-app-net, olm-app-internal]
+    depends_on: [mysql]
+    restart: unless-stopped

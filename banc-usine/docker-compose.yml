@@ -1,0 +1,27 @@
+name: olm-banc
+
+networks:
+  olm-banc-net:
+    name: olm-banc-net
+
+services:
+  simulator:
+    build:
+      context: ./simulator
+    environment:
+      SIM_PLAY_SPEED_FACTOR: ${SIM_PLAY_SPEED_FACTOR:-1}
+      SIM_RECORD_FILE: ${SIM_RECORD_FILE:-recordTruLaserCenter.json}
+    networks: [olm-banc-net]
+    restart: unless-stopped
+
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.12.0
+    command: ["-host=0.0.0.0", "-config=/config/toxiproxy.json"]
+    volumes:
+      - ./toxiproxy/toxiproxy.json:/config/toxiproxy.json:ro
+    ports:
+      - "127.0.0.1:8474:8474"
+      - "${OPCUA_BIND_IP:-127.0.0.1}:50000:50000"
+    networks: [olm-banc-net]
+    depends_on: [simulator]
+    restart: unless-stopped
